@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Assess a job posting for potential fraud with ScamShield.">
+    <title>ScamShield | Job Posting Check</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('index') }}" aria-label="ScamShield home">
+            <span class="brand-mark" aria-hidden="true">S</span>
+            <span>ScamShield</span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+            <span class="header-note">AI-powered job safety check</span>
+            <a href="{{ url_for('history') }}">History</a>
+        </nav>
+    </header>
+
+    <main class="page-shell">
+        <section class="intro">
+            <p class="eyebrow">JOB POSTING ANALYSIS</p>
+            <h1>Is this job opportunity<br><span>what it claims to be?</span></h1>
+            <p class="intro-copy">
+                Enter the details from a job posting to check for signals associated
+                with fraudulent listings.
+            </p>
+        </section>
+
+        {% if result %}
+        <section class="result-card {{ 'result-fraud' if result.prediction == 1 else 'result-genuine' }}"
+                 role="status" aria-live="polite">
+            <div class="result-icon" aria-hidden="true">
+                {{ '!' if result.prediction == 1 else '✓' }}
+            </div>
+            <div>
+                <p class="result-kicker">ASSESSMENT</p>
+                <h2>{{ result.label }}</h2>
+                <p>{{ result.description }}</p>
+            </div>
+        </section>
+        {% endif %}
+
+        {% if error %}
+        <div class="error-message" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <form class="analysis-form" method="post" action="{{ url_for('index') }}">
+            <section class="form-section">
+                <div class="section-heading">
+                    <span class="section-number">01</span>
+                    <div>
+                        <h2>Role details</h2>
+                        <p>Basic information and job classification</p>
+                    </div>
+                </div>
+
+                <div class="field-grid">
+                    <div class="field-group">
+                        <label for="title">{{ field_labels.get('title', 'Job title') }}</label>
+                        <input id="title" name="title" type="text"
+                               value="{{ form_values.get('title', '') }}"
+                               placeholder="e.g. Customer Support Specialist">
+                    </div>
+
+                    {% for field in categorical_columns %}
+                    <div class="field-group">
+                        <label for="{{ field }}">{{ field_labels.get(field, field|replace('_', ' ')|title) }}</label>
+                        <input id="{{ field }}" name="{{ field }}" type="text"
+                               value="{{ form_values.get(field, '') }}"
+                               placeholder="Optional">
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="section-heading">
+                    <span class="section-number">02</span>
+                    <div>
+                        <h2>Posting content</h2>
+                        <p>Copy text as it appears in the listing</p>
+                    </div>
+                </div>
+
+                <div class="field-grid">
+                    {% for field in long_text_columns %}
+                    <div class="field-group field-wide">
+                        <label for="{{ field }}">{{ field_labels.get(field, field|replace('_', ' ')|title) }}</label>
+                        <textarea id="{{ field }}" name="{{ field }}" rows="4"
+                                  placeholder="Paste the {{ field_labels.get(field, field|replace('_', ' '))|lower }} here...">{{ form_values.get(field, '') }}</textarea>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="section-heading">
+                    <span class="section-number">03</span>
+                    <div>
+                        <h2>Listing signals</h2>
+                        <p>Select the options shown in the posting</p>
+                    </div>
+                </div>
+
+                <div class="field-grid">
+                    {% for field in binary_columns %}
+                    <div class="field-group">
+                        <label for="{{ field }}">{{ field_labels.get(field, field|replace('_', ' ')|title) }}</label>
+                        <select id="{{ field }}" name="{{ field }}" required>
+                            <option value="" {% if form_values.get(field, '') == '' %}selected{% endif %}>
+                                Choose an option
+                            </option>
+                            <option value="1" {% if form_values.get(field, '') == '1' %}selected{% endif %}>Yes</option>
+                            <option value="0" {% if form_values.get(field, '') == '0' %}selected{% endif %}>No</option>
+                        </select>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <div class="form-actions">
+                <p>Fields may be left blank when the posting does not provide that information.</p>
+                <button type="submit">
+                    <span>Check Job</span>
+                    <span aria-hidden="true">→</span>
+                </button>
+            </div>
+        </form>
+
+        <aside class="disclaimer">
+            <span class="disclaimer-mark" aria-hidden="true">i</span>
+            <p><strong>Important:</strong> This is an AI-based assessment, not a guarantee.
+                Always verify employers and job offers independently before sharing
+                personal information or accepting a position.</p>
+        </aside>
+    </main>
+
+    <footer class="site-footer">
+        <span>ScamShield</span>
+        <span>Helping you evaluate job postings with care.</span>
+    </footer>
+</body>
+</html>

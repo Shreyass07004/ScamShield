@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Review previous ScamShield job posting assessments.">
+    <title>ScamShield | Prediction History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('index') }}" aria-label="ScamShield home">
+            <span class="brand-mark" aria-hidden="true">S</span>
+            <span>ScamShield</span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+            <span class="header-note">Prediction history</span>
+            <a href="{{ url_for('index') }}">Check a Job</a>
+        </nav>
+    </header>
+
+    <main class="page-shell history-shell">
+        <section class="intro history-intro">
+            <p class="eyebrow">YOUR RECENT CHECKS</p>
+            <h1>Prediction <span>history</span></h1>
+            <p class="intro-copy">
+                Review job postings assessed with ScamShield on this device.
+            </p>
+        </section>
+
+        <section class="history-card" aria-labelledby="history-heading">
+            <div class="history-card-heading">
+                <div>
+                    <h2 id="history-heading">Saved predictions</h2>
+                    <p>Results are recorded when a job check completes successfully.</p>
+                </div>
+                <a class="secondary-button" href="{{ url_for('index') }}">Check another job</a>
+            </div>
+
+            {% if predictions %}
+            <div class="table-scroll">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Job title</th>
+                            <th scope="col">Prediction result</th>
+                            <th scope="col">Date and time (UTC)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in predictions %}
+                        <tr>
+                            <td class="history-job-title">
+                                {{ item["job_title"] or "Untitled job" }}
+                            </td>
+                            <td>
+                                <span class="prediction-badge {{ 'badge-fraud' if item['prediction'] == 'Potential Fraud' else 'badge-genuine' }}">
+                                    {{ item["prediction"] }}
+                                </span>
+                            </td>
+                            <td class="history-date">{{ item["created_at"] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-history">
+                <span class="empty-history-icon" aria-hidden="true">↗</span>
+                <h3>No prediction history yet</h3>
+                <p>When you check a job, its result will appear here.</p>
+                <a class="primary-link" href="{{ url_for('index') }}">Check your first job</a>
+            </div>
+            {% endif %}
+        </section>
+
+        <aside class="disclaimer">
+            <span class="disclaimer-mark" aria-hidden="true">i</span>
+            <p><strong>Privacy note:</strong> Submitted job details are stored locally in
+                the ScamShield SQLite database on this application host.</p>
+        </aside>
+    </main>
+
+    <footer class="site-footer">
+        <span>ScamShield</span>
+        <span>Helping you evaluate job postings with care.</span>
+    </footer>
+</body>
+</html>
